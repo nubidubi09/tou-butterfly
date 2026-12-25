@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToU butterfly</title>
+<style>
+  body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: 1fr auto; background: #f7f8fa; color: #220b5b; font: 500 16px/1.4 system-ui, sans-serif; transition: background .3s }
+  body.dark { background: #140638; color: #f1ecfd }
+  tou-butterfly { width: min(100vw, 78dvh); margin: auto }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 16px 32px }
+  button { min-height: 44px; padding: 0 18px; border: 1px solid #bca4f9; border-radius: 12px 0 12px 0; background: none; color: inherit; font: inherit; cursor: pointer }
+  button:hover { background: #4013b1; border-color: #4013b1; color: #fff }
+  button:focus-visible { outline: 3px solid #916cef; outline-offset: 2px }
+</style>
+<body>
+<tou-butterfly></tou-butterfly>
+<nav>
+  <button data-play="idle">Idle</button><button data-play="flap">Fly</button><button data-play="spin">Spin</button><button data-play="celebrate">Celebrate</button>
+  <button data-play="flyIn">Fly in</button><button data-play="flyOut">Fly out</button><button data-play="sad">Sad</button><button data-play="sleep">Sleep</button>
+  <button id="dark">Dark background</button>
+</nav>
+<script src="dist/tou-butterfly.js"></script>
+<script>
+  const butterfly = document.querySelector('tou-butterfly')
+  document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => butterfly.play(b.dataset.play))
+  document.querySelector('#dark').onclick = () => document.body.classList.toggle('dark')
+</script>
+</body>
+</html>
