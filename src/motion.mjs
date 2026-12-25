@@ -14,8 +14,8 @@ const blink = (t, at) => bump(at, at + .09, at + .11, at + .26, t)
 const mix = (a, b, k) => a + (b - a) * k
 
 // fold: 0 flat, 1.5 shut behind the back. hind: the same for the hindwings. bend: tips trailing. sweep: forewings lowered over the hindwings.
-// lid: height of the upper lid edge (.95 is wide open). brow: lids tilted, sad when positive. shut: 1 is closed. joy: closed eyes curve up like a smile.
-const REST = { x: 0, y: 0, z: 0, s: 1, pitch: 0, roll: -.2, spin: 0, fold: .3, hind: .34, bend: .04, sweep: 0, nod: 0, turn: 0, tip: 0, lid: .95, brow: 0, shut: 0, joy: 0, lookX: 0, lookY: 0, antL: 0, antR: 0, tail: 0 }
+// lid: height of the upper lid edge (1.5 is tucked away, .4 is half shut). brow: lids tilted, sad when positive. shut: 1 is closed. joy: closed eyes curve up like a smile.
+const REST = { x: 0, y: 0, z: 0, s: 1, pitch: 0, roll: -.2, spin: 0, fold: .3, hind: .34, bend: .04, sweep: 0, nod: 0, turn: 0, tip: 0, lid: 1.5, brow: 0, shut: 0, joy: 0, lookX: 0, lookY: 0, antL: 0, antR: 0, tail: 0 }
 const pose = p => ({ ...REST, ...p })
 
 /** One moment of beating flight: phase 0 is the clap behind the back, then down, then up again. power 0..1 fades it into a glide. */

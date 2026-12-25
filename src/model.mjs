@@ -63,11 +63,11 @@ const velvet = (hex, rough) => sheenExt.createSheen().setSheenColorFactor(linear
 const color = texture('color'), matte = k => doc.createExtension(KHRMaterialsSpecular).createSpecular().setSpecularFactor(k) // less grey reflection on dark parts
 const M = {
   // the glow keeps the shaded side colourful
-  // toned down so the lit wings come out as the brand's #4013b1
-  wing: material('wing', '#c4c4c4', .62).setBaseColorTexture(color).setEmissiveTexture(color).setEmissiveFactor([.07, .07, .07]).setExtension('KHR_materials_specular', matte(.3)),
+  // toned down so the lit wings come out as the brand's #4013b1; fully matte, as reflections of the studio light look blocky on them
+  wing: material('wing', '#c4c4c4', 1).setBaseColorTexture(color).setEmissiveTexture(color).setEmissiveFactor([.07, .07, .07]).setExtension('KHR_materials_specular', matte(0)),
   body: material('body', '#ffffff', .55).setExtension('KHR_materials_sheen', velvet('#bca4f9', .5)),
   lid: material('lid', '#b79cfb', .6), dark: material('dark', '#220b5b', .5), antenna: material('antenna', '#5a2bd6', .5),
-  eye: material('eye', '#ffffff', .7).setExtension('KHR_materials_specular', matte(.1)), glint: material('glint', '#ffffff', .4).setEmissiveFactor([1, 1, 1]),
+  eye: material('eye', '#1a0748', .7).setExtension('KHR_materials_specular', matte(.1)), glint: material('glint', '#ffffff', .4).setEmissiveFactor([1, 1, 1]),
 }
 const node = (name, parent, at = [0, 0, 0]) => { const n = doc.createNode(name).setTranslation(at); parent.addChild(n); return n }
 function mesh(name, geo, mat, parent, at) {
@@ -108,24 +108,19 @@ mesh('body', drop, M.body, root).setSkin(spine)
 // head
 N.head = node('head', core, [0, 8.2, 1.2])
 N.head.setScale([1.8, 1.8, 1.8]) // a big head keeps the face readable at small sizes
-const skull = [3.75, 3.35, 3.3], EYE = 1.42, eyes = [-1, 1].map(m => V(m * 1.62, -.5, 2.02))
+const skull = [3.75, 3.35, 3.3], EYE = .82, OVAL = [1, 1.18, .62], eyes = [-1, 1].map(m => V(m * 1.45, -.3, 2.8))
 mesh('skull', shade(new T.SphereGeometry(1, 64, 48).scale(...skull), '#dccffc', '#b79cfb', -2.2, 3.2), M.body, N.head)
 const cap = (r, angle, x, y) => new T.SphereGeometry(r, 24, 10, 0, Math.PI * 2, 0, angle).rotateX(Math.PI / 2).rotateX(-y).rotateY(x)
 for (const [side, m] of [['L', -1], ['R', 1]]) {
-  const at = eyes[m < 0 ? 0 : 1].toArray(), ball = new T.SphereGeometry(EYE, 40, 32), p = ball.attributes.position, col = []
-  for (let i = 0; i < p.count; i++) { // dark violet eye, with light pooling in the lower half
-    const x = p.getX(i) / EYE - m * .1, y = p.getY(i) / EYE, z = p.getZ(i) / EYE, d = Math.hypot(x, y), glow = z > 0 ? smooth(.42, .72, d) * (1 - smooth(.8, .97, d)) * smooth(.25, -.65, y) : 0
-    col.push(...linear('#0d0428').map((v, k) => mix(v, linear('#8a63fb')[k], glow)))
-  }
-  ball.setAttribute('color', new T.Float32BufferAttribute(col, 3))
-  const socket = N['socket' + side] = node('socket' + side, N.head, at)
-  N['eye' + side] = mesh('eye' + side, ball, M.eye, socket)
-  const shine = node('shine' + side, socket); mesh('glintA' + side, cap(EYE * 1.02, .3, -.32, .42), M.glint, shine); mesh('glintB' + side, cap(EYE * 1.02, .13, .34, -.3), M.glint, shine)
+  // calm eyes: plain dark ovals lying flat on the face, with one small shine that moves with the gaze
+  const at = eyes[m < 0 ? 0 : 1].toArray(), socket = N['socket' + side] = node('socket' + side, N.head, at).setRotation(new T.Quaternion().setFromAxisAngle(V(0, 1, 0), m * .36).toArray())
+  N['eye' + side] = mesh('eye' + side, new T.SphereGeometry(EYE, 48, 36), M.eye, socket)
+  mesh('glint' + side, cap(EYE * 1.02, .2, -.3, .42), M.glint, N['eye' + side])
   N['lid' + side] = mesh('lid' + side, new T.SphereGeometry(EYE * 1.04, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2), M.lid, socket)
   mesh('lash' + side, new T.TorusGeometry(EYE * 1.04, .08, 10, 40, 2.5).rotateZ((Math.PI - 2.5) / 2).rotateX(Math.PI / 2), M.dark, N['lid' + side])
   // closed eye: the eyeball sinks into the head and a curved line appears
-  const arc = Array.from({ length: 21 }, (_, i) => { const q = (i / 10 - 1) * 1.15, x = 1.05 * Math.sin(q), y = .42 - .8 * Math.cos(q), X = (at[0] + x) / skull[0], Y = at[1] / skull[1]; return V(x, y, skull[2] * Math.sqrt(1 - X * X - Y * Y) - at[2] + .05) })
-  N['arc' + side] = mesh('arc' + side, new T.TubeGeometry(new T.CatmullRomCurve3(arc), 32, .15, 10), M.dark, N.head, at)
+  const arc = Array.from({ length: 21 }, (_, i) => { const q = (i / 10 - 1) * 1.15, x = .85 * Math.sin(q), y = .33 - .62 * Math.cos(q), X = (at[0] + x) / skull[0], Y = at[1] / skull[1]; return V(x, y, skull[2] * Math.sqrt(1 - X * X - Y * Y) - at[2] + .05) })
+  N['arc' + side] = mesh('arc' + side, new T.TubeGeometry(new T.CatmullRomCurve3(arc), 32, .13, 10), M.dark, N.head, at)
   // antennae: slim, with a round ball at the end
   const a = N['ant' + side] = node('ant' + side, N.head, [m * .95, 2.85, .3]), path = new T.CatmullRomCurve3([[0, -.9, -.2], [m * .45, 2, .3], [m * 1.4, 4.3, .4], [m * 2.9, 6.3, .1]].map(q => V(...q))), tube = new T.TubeGeometry(path, 90, 1, 8), tp = tube.attributes.position
   for (let i = 0; i <= 90; i++) { const f = i / 90, c = path.getPointAt(f), w = mix(.17, .13, f); for (let j = 0; j <= 8; j++) { const q = i * 9 + j; tp.setXYZ(q, c.x + (tp.getX(q) - c.x) * w, c.y + (tp.getY(q) - c.y) * w, c.z + (tp.getZ(q) - c.z) * w) } }
@@ -143,7 +138,7 @@ const channels = p => {
       out.push([N[kind + side + 0], 'rotation', about(0, m, fold).multiply(new T.Quaternion().setFromAxisAngle(V(0, 0, 1), kind === 'fore' ? -m * p.sweep : 0)).toArray()])
       for (const i of [1, 2]) out.push([N[kind + side + i], 'rotation', about(ax, ay, p.bend * (i === 1 ? .7 : 1)).toArray()])
     }
-    out.push([N['eye' + side], 'rotation', quat(p.lookY, p.lookX, 0)], [N['lid' + side], 'rotation', quat(-p.lid, 0, -m * p.brow, 'ZXY')], [N['socket' + side], 'scale', [mix(1, .5, p.shut), mix(1, .05, p.shut), mix(1, .3, p.shut)]], [N['arc' + side], 'scale', [1, 1 - 2 * p.joy, 1].map(v => v * mix(.01, 1, smooth(.5, 1, p.shut)))], [N['ant' + side], 'rotation', quat((m < 0 ? p.antL : p.antR) * .5, 0, -m * (m < 0 ? p.antL : p.antR))])
+    out.push([N['eye' + side], 'rotation', quat(p.lookY, p.lookX, 0)], [N['lid' + side], 'rotation', quat(-p.lid, 0, -m * p.brow, 'ZXY')], [N['socket' + side], 'scale', OVAL.map((v, i) => v * mix(1, [.5, .05, .3][i], p.shut))], [N['arc' + side], 'scale', [1, 1 - 2 * p.joy, 1].map(v => v * mix(.01, 1, smooth(.5, 1, p.shut)))], [N['ant' + side], 'rotation', quat((m < 0 ? p.antL : p.antR) * .5, 0, -m * (m < 0 ? p.antL : p.antR))])
   }
   return out
 }
