@@ -68,3 +68,7 @@ The wing shape is smoothed from a real Morpho, specimen RMNH.INS.1104006 at the 
 Built by [nubidubi09](https://github.com/nubidubi09) with Claude. Rendered with [three.js](https://threejs.org).
 
 This is a personal project, not an official Tomorrow University logo or mascot.
+
+## License
+
+[MIT](LICENSE): use it, change it, share it, just keep the copyright notice. It covers this project only, not Tomorrow University's name or logo.

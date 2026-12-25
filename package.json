@@ -1,6 +1,7 @@
 {
   "name": "tou-butterfly",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "node src/model.mjs && esbuild src/element.js --bundle --minify --format=iife --loader:.glb=binary --outfile=dist/tou-butterfly.js",
